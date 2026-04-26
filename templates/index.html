@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Microscope Specimen Size Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Main color choices for this project page */
+        :root {
+            --ink: #15343b;
+            --muted: #4f6f76;
+            --paper: #ffffff;
+            --paper-soft: #f6fcfc;
+            --accent: #ff5f2e;
+            --accent-deep: #d64a20;
+            --mint: #0f8f7f;
+            --mint-soft: #d8fbf3;
+            --line: #d6ece9;
+            --error-bg: #ffe9e3;
+            --error-ink: #8a3017;
+            --ok-bg: #e7fff3;
+            --ok-ink: #155e47;
+            --shadow: 0 18px 45px rgba(7, 53, 55, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Space Grotesk", sans-serif;
+            color: var(--ink);
+            /* Soft layered background so the page is not flat */
+            background:
+                radial-gradient(circle at 12% 10%, #d8fff5 0%, transparent 32%),
+                radial-gradient(circle at 88% 16%, #ffe7ce 0%, transparent 30%),
+                linear-gradient(165deg, #edf7ff 0%, #f5fff9 52%, #fff7ea 100%);
+            min-height: 100vh;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 18px 42px;
+            animation: fade-up 0.55s ease both;
+        }
+
+        .hero {
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--mint-soft);
+            color: var(--mint);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: "Fraunces", serif;
+            font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+            margin: 10px 0 8px;
+            line-height: 1.12;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.02rem;
+            max-width: 760px;
+        }
+
+        .alerts {
+            display: grid;
+            gap: 10px;
+            margin: 14px 0 18px;
+        }
+
+        .alert {
+            padding: 11px 13px;
+            border-radius: 11px;
+            border: 1px solid transparent;
+            font-weight: 500;
+        }
+
+        .alert.error {
+            background: var(--error-bg);
+            color: var(--error-ink);
+            border-color: #ffcbbf;
+        }
+
+        .alert.success {
+            background: var(--ok-bg);
+            color: var(--ok-ink);
+            border-color: #bcecd7;
+        }
+
+        .layout {
+            /* Two-card layout on desktop */
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: var(--shadow);
+            border-radius: 18px;
+            padding: 18px;
+            backdrop-filter: blur(6px);
+        }
+
+        .card h2 {
+            margin: 0 0 14px;
+            font-family: "Fraunces", serif;
+            font-size: 1.25rem;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 0.96rem;
+        }
+
+        input,
+        select {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font-size: 0.96rem;
+            padding: 11px 12px;
+            background: var(--paper);
+            font-family: inherit;
+            color: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid rgba(15, 143, 127, 0.2);
+            border-color: var(--mint);
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .button {
+            border: 0;
+            border-radius: 11px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: #fff;
+            background: linear-gradient(95deg, var(--accent), #ff824f);
+            cursor: pointer;
+            width: 100%;
+            margin-top: 4px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(214, 74, 32, 0.28);
+            background: linear-gradient(95deg, var(--accent-deep), var(--accent));
+        }
+
+        .preview {
+            margin-top: 12px;
+            background: var(--paper-soft);
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .preview img {
+            width: 100%;
+            max-height: 230px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .result-value {
+            margin: 0 0 4px;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-weight: 700;
+            color: var(--mint);
+            line-height: 1.12;
+        }
+
+        .muted {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        pre {
+            margin: 12px 0 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: var(--paper-soft);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.86rem;
+            line-height: 1.42;
+        }
+
+        .table-shell {
+            margin-top: 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: auto;
+            background: #fff;
+            max-height: 360px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #edf4f2;
+            text-align: left;
+            vertical-align: top;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f2fbf9;
+            font-weight: 700;
+            color: #205059;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .empty {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 980px) {
+            .layout {
+                /* Stack cards on smaller screens */
+                grid-template-columns: 1fr;
+            }
+
+            .table-shell {
+                max-height: 300px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .split {
+                grid-template-columns: 1fr;
+            }
+
+            .page {
+                padding: 18px 12px 26px;
+            }
+
+            .card {
+                padding: 14px;
+                border-radius: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <!-- Top section with project title -->
+        <header class="hero">
+            <span class="badge">CSC 442 Project 1</span>
+            <h1>Microscope Specimen Size Calculator</h1>
+            <p class="subtitle">I built this page so you can enter specimen details, run the microscope formula fast, and save every calculation in SQLite.</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="alerts">
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        <section class="layout">
+            <!-- Left card: form and optional image preview -->
+            <article class="card">
+                <h2>Enter Specimen Details</h2>
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    <div class="field">
+                        <label for="username">Username</label>
+                        <input id="username" type="text" name="username" value="{{ form_data.username }}" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="measured">Measured Size (mm)</label>
+                        <input id="measured" type="number" step="any" min="0" name="measured" value="{{ form_data.measured }}" required>
+                    </div>
+
+                    <div class="split">
+                        <div class="field">
+                            <label for="microscope">Microscope Type</label>
+                            <select id="microscope" name="microscope" required>
+                                {% for microscope in microscopes %}
+                                    <option value="{{ microscope }}" {% if form_data.microscope == microscope %}selected{% endif %}>{{ microscope }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="unit">Output Unit</label>
+                            <select id="unit" name="unit" required>
+                                {% for unit in units %}
+                                    <option value="{{ unit }}" {% if form_data.unit == unit %}selected{% endif %}>{{ unit }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="image">Specimen Image Upload</label>
+                        <input id="image" type="file" name="image" accept="image/*">
+                    </div>
+
+                    <button class="button" type="submit">Calculate + Save Record</button>
+                </form>
+
+                {% if uploaded_image_url %}
+                    <div class="preview">
+                        <img src="{{ uploaded_image_url }}" alt="Uploaded specimen image preview">
+                    </div>
+                {% endif %}
+            </article>
+
+            <!-- Right card: result and history table -->
+            <article class="card">
+                <h2>Your Result</h2>
+                {% if result %}
+                    <p class="result-value">{{ "%.10f"|format(result.converted_size) }} {{ result.output_unit }}</p>
+                    <p class="muted">Real Size in mm: {{ "%.10f"|format(result.real_size_mm) }} mm</p>
+                    <pre>{{ breakdown }}</pre>
+                {% else %}
+                    <p class="empty">No result yet. Fill the form and click calculate.</p>
+                {% endif %}
+
+                <h2 style="margin-top: 18px;">Recent Records</h2>
+                <div class="table-shell">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Measured (mm)</th>
+                                <th>Real (mm)</th>
+                                <th>Microscope</th>
+                                <th>Unit</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                                <tr>
+                                    <td>{{ record.id }}</td>
+                                    <td>{{ record.username }}</td>
+                                    <td>{{ "%.6f"|format(record.measured) }}</td>
+                                    <td>{{ "%.10f"|format(record.real) }}</td>
+                                    <td>{{ record.microscope }}</td>
+                                    <td>{{ record.unit }}</td>
+                                    <td>{{ record.created_at }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="7">No records available yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+    </main>
+</body>
+</html>
